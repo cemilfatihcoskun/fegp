@@ -6,6 +6,9 @@ import com.fatih.fegp.citizen.domain.CitizenRepository;
 import com.fatih.fegp.citizen.domain.CitizenStatus;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
+import java.util.List;
+
 @Service
 public class CitizenService {
     private final CitizenRepository citizenRepository;
@@ -14,19 +17,35 @@ public class CitizenService {
         this.citizenRepository = citizenRepository;
     }
 
-    public Citizen register(long citizenId, String name, String status) {
-        Citizen citizen = new Citizen(citizenId, name, status);
+    public List<Citizen> all(int page, int limit) {
+        return citizenRepository.all(page, limit);
+    }
+
+    public Citizen insert(String citizenId, String firstName, String lastName, Instant birthDate, CitizenStatus status) {
+        if (citizenRepository.existsByCitizenId(citizenId)) {
+            throw new CitizenErrors.CitizenAlreadyExists(citizenId);
+        }
+        Citizen citizen = new Citizen(citizenId, firstName, lastName, birthDate, status);
+        return citizenRepository.insert(citizen);
     }
 
     public Citizen save(Citizen citizen) {
-        long citizenId = citizen.getCitizenId();
+        String citizenId = citizen.getCitizenId();
         if (citizenRepository.existsByCitizenId(citizenId)) {
             throw new CitizenErrors.CitizenAlreadyExists(citizenId);
         }
         return citizenRepository.save(citizen);
     }
 
-    public Citizen findByCitizenId(long citizenId) {
+    public Citizen save(String citizenId, String firstName, String lastName, Instant birthDate, CitizenStatus status) {
+        if (citizenRepository.existsByCitizenId(citizenId)) {
+            throw new CitizenErrors.CitizenAlreadyExists(citizenId);
+        }
+        Citizen citizen = new Citizen(citizenId, firstName, lastName, birthDate, status);
+        return citizenRepository.save(citizen);
+    }
+
+    public Citizen findByCitizenId(String citizenId) {
         Citizen citizen = citizenRepository.findByCitizenId(citizenId);
         if (citizen == null) {
             throw new CitizenErrors.CitizenNotFound(citizenId);
@@ -34,14 +53,14 @@ public class CitizenService {
         return citizen;
     }
 
-    public Citizen removeByCitizenId(long citizenId) {
+    public Citizen removeByCitizenId(String citizenId) {
         if (!citizenRepository.existsByCitizenId(citizenId)) {
             throw new CitizenErrors.CitizenNotFound(citizenId);
         }
         return citizenRepository.removeByCitizenId(citizenId);
     }
 
-    public Citizen suspend(long citizenId) {
+    public Citizen suspend(String citizenId) {
         Citizen citizen = citizenRepository.findByCitizenId(citizenId);
         if (citizen == null) {
             throw new CitizenErrors.CitizenNotFound(citizenId);
@@ -50,7 +69,7 @@ public class CitizenService {
         return citizenRepository.save(citizen);
     }
 
-    public Citizen activate(long citizenId) {
+    public Citizen activate(String citizenId) {
         Citizen citizen = citizenRepository.findByCitizenId(citizenId);
         if (citizen == null) {
             throw new CitizenErrors.CitizenNotFound(citizenId);

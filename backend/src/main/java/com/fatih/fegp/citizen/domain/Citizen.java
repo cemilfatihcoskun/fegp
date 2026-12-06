@@ -1,51 +1,107 @@
 package com.fatih.fegp.citizen.domain;
 
+import java.time.Instant;
+
 public class Citizen {
-    private final long citizenId;
-    private String name;
+    private String citizenId;
+    private String firstName;
+    private String lastName;
+    private Instant birthDate;
     private CitizenStatus status;
 
-    public Citizen(long citizenId, String name, CitizenStatus status) {
-        if (!Citizen.validateCitizenId(citizenId)) {
-            throw new CitizenErrors.CitizenInvalidCitizenId(citizenId);
-        }
 
-        this.citizenId = citizenId;
-        this.name = name;
-        this.status = status;
-    }
-
-    public Citizen(long citizenId, String name, String status) {
-        if (!Citizen.validateCitizenId(citizenId)) {
-            throw new CitizenErrors.CitizenInvalidCitizenId(citizenId);
-        }
-
-        this.citizenId = citizenId;
-        this.name = name;
-
-        // Check invalid state string or blank string
+    private void makeCitizen(String citizenId, String firstName, String lastName, Instant birthDate, String status) {
         try {
-            this.status = CitizenStatus.valueOf(status);
-        } catch (IllegalArgumentException exception) {
-            throw new CitizenErrors.CitizenInvalidStatus(status);
-        } catch (NullPointerException exception) {
-            throw new CitizenErrors.CitizenInvalidStatus("Blank");
+            long id = Long.parseLong(citizenId);
+            if (!Citizen.validateCitizenId(id)) {
+                throw new CitizenErrors.CitizenInvalidCitizenId(citizenId);
+            }
+        } catch (NumberFormatException exception) {
+            throw new CitizenErrors.CitizenInvalidCitizenId(citizenId);
         }
+        try {
+            long id = Long.parseLong(citizenId);
+            if (!Citizen.validateCitizenId(id)) {
+                throw new CitizenErrors.CitizenInvalidCitizenId(citizenId);
+            }
+        } catch (NumberFormatException exception) {
+            throw new CitizenErrors.CitizenInvalidCitizenId(citizenId);
+        }
+
+        if (!Citizen.validateName(firstName) || !Citizen.validateName(lastName)) {
+            throw new CitizenErrors.CitizenNameBlank();
+        }
+
+        if (!Citizen.validateCitizenStatus(status)) {
+            throw new CitizenErrors.CitizenInvalidStatus(status);
+        }
+
+        this.citizenId = citizenId;
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.status = CitizenStatus.valueOf(status);
     }
 
-    public final long getCitizenId() {
+
+    public Citizen(String citizenId, String firstName, String lastName, Instant birthDate, CitizenStatus status) {
+        makeCitizen(citizenId, firstName, lastName, birthDate, status.toString());
+    }
+
+    public Citizen(String number, String ali, String baba, Instant parse, String test) {
+        makeCitizen(citizenId, firstName, lastName, birthDate, status.toString());
+    }
+
+    private Citizen() {
+    }
+
+    // For entity to domain object mapping
+    // Quick creation without checking for errors
+    public static Citizen createCheckless(String citizenId,
+                                            String firstName,
+                                            String lastName,
+                                            Instant birthDate,
+                                            CitizenStatus status) {
+        Citizen citizen = new Citizen();
+        citizen.citizenId = citizenId;
+        citizen.firstName = firstName;
+        citizen.lastName = lastName;
+        citizen.status = status;
+        return citizen;
+    }
+
+    public final String getCitizenId() {
         return citizenId;
     }
 
-    public String getName() {
-        return name;
+    public String getFirstName() {
+        return firstName;
     }
 
-    public void setName(String name) {
-        if (name.isBlank()) {
+    public void setFirstName(String firstName) {
+        if (firstName == null || firstName.isBlank()) {
             throw new CitizenErrors.CitizenNameBlank();
         }
-        this.name = name;
+        this.firstName = firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(String lastName) {
+        if (lastName == null || lastName.isBlank()) {
+            throw new CitizenErrors.CitizenNameBlank();
+        }
+        this.lastName = lastName;
+    }
+
+
+    public Instant getBirthDate() {
+        return birthDate;
+    }
+
+    public void setBirthDate(Instant birthDate) {
+        this.birthDate = birthDate;
     }
 
     public CitizenStatus getStatus() {
@@ -53,6 +109,9 @@ public class Citizen {
     }
 
     public void setStatus(CitizenStatus status) {
+        if (status == null) {
+            throw new CitizenErrors.CitizenInvalidStatus("");
+        }
         this.status = status;
     }
 
@@ -67,7 +126,7 @@ public class Citizen {
      * sum(1,2,3,4,5,6,7,8,9,10) % 10
      * </p>
      *
-     * @param id 11 digit national identity number
+     * @param id is a 11 digit national identity number
      * @return true if the national id is valid
      */
     public static boolean validateCitizenId(long id) {
@@ -95,4 +154,36 @@ public class Citizen {
         return tenthDigitCalculated == tenthDigitActual && eleventhDigitCalculated == eleventhDigitActual;
     }
 
+    public boolean validateCitizenId(String citizenId) {
+        try {
+            if (citizenId == null) {
+                return false;
+            }
+            String trimmed = citizenId.trim();
+            if (trimmed.isBlank() || trimmed.length() != 11) {
+                return false;
+            }
+            long id = Long.parseLong(trimmed);
+            if (!Citizen.validateCitizenId(id)) {
+                throw new CitizenErrors.CitizenInvalidCitizenId(citizenId);
+            }
+        } catch (NumberFormatException exception) {
+            throw new CitizenErrors.CitizenInvalidCitizenId(citizenId);
+        }
+
+        return true;
+    }
+
+    public static boolean validateName(String name) {
+        return name != null && !name.isBlank();
+    }
+
+    private static boolean validateCitizenStatus(String status) {
+        for (CitizenStatus citizenStatus : CitizenStatus.values()) {
+            if (citizenStatus.toString().equals(status)) {
+                return true;
+            }
+        }
+        return false;
+    }
 }

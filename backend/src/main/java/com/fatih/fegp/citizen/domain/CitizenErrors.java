@@ -16,20 +16,20 @@ public final class CitizenErrors {
     }
 
     public static final class CitizenNotFound extends ResourceNotFoundException {
-        public CitizenNotFound(long citizenId) {
-            super(CITIZEN_NOT_FOUND, String.format("Citizen with nationalId %d is not found", citizenId));
+        public CitizenNotFound(String citizenId) {
+            super(CITIZEN_NOT_FOUND, String.format("Citizen with citizenId %s is not found.", citizenId));
         }
     }
 
     public static final class CitizenAlreadyExists extends BusinessRuleException {
-        public CitizenAlreadyExists(long citizenId) {
-            super(CITIZEN_ALREADY_EXISTS, String.format("Citizen with nationalId %d is already exists.", citizenId));
+        public CitizenAlreadyExists(String citizenId) {
+            super(CITIZEN_ALREADY_EXISTS, String.format("Citizen with citizenId %s is already exists.", citizenId));
         }
     }
 
     public static final class CitizenInactive extends BusinessRuleException {
-        public CitizenInactive(long citizenId) {
-            super(CITIZEN_INACTIVE, String.format("Citizen with nationalId %d is inactive.", citizenId));
+        public CitizenInactive(String citizenId) {
+            super(CITIZEN_INACTIVE, String.format("Citizen with citizenId %s is inactive.", citizenId));
         }
     }
 
@@ -47,8 +47,8 @@ public final class CitizenErrors {
     }
 
     public static class CitizenInvalidCitizenId extends BusinessRuleException {
-        public CitizenInvalidCitizenId(long citizenId) {
-            super(CITIZEN_INVALID_CITIZEN_ID, String.format("Invalid citizen id %d.", citizenId));
+        public CitizenInvalidCitizenId(String citizenId) {
+            super(CITIZEN_INVALID_CITIZEN_ID, String.format("Invalid citizen id %s.", citizenId));
         }
     }
 

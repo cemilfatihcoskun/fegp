@@ -8,6 +8,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.ObjectMapper;
 
+import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -29,8 +30,10 @@ public class CitizenControllerIntegrationTest {
     void shouldCreateAndRetrieveCitizen() throws Exception {
         Map<String, Object> payload = new LinkedHashMap<String, Object>();
         payload.put("citizenId", "10000000146");
-        payload.put("name", "Fatih");
-        payload.put("isActive", true);
+        payload.put("firstName", "Ali");
+        payload.put("lastName", "Baba");
+        payload.put("birthDate", Instant.parse("2000-01-01T00:00:00 +03:00"));
+        payload.put("citizenStatus", "ACTIVE");
 
         String requestBody = objectMapper.writeValueAsString(payload);
 

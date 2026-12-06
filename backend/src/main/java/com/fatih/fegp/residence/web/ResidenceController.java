@@ -17,9 +17,9 @@ public class ResidenceController {
         this.residenceService = residenceService;
     }
 
-    @GetMapping("/{nationalId}")
-    public ResponseEntity<ResidenceResponse> getResidence(@PathVariable long nationalId) {
-        ResidenceResponse response = residenceService.findByResidenceId(nationalId);
+    @GetMapping("/{residenceId}")
+    public ResponseEntity<ResidenceResponse> getResidence(@PathVariable long residenceId) {
+        ResidenceResponse response = residenceService.findByResidenceId(residenceId);
         return new ResponseEntity<ResidenceResponse>(response, HttpStatus.OK);
     }
 }

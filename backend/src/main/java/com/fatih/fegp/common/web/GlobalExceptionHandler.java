@@ -2,47 +2,80 @@ package com.fatih.fegp.common.web;
 
 import com.fatih.fegp.common.error.domain.BusinessRuleException;
 import com.fatih.fegp.common.error.domain.ResourceNotFoundException;
-import com.fatih.fegp.common.error.infrastructure.ApiErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-    private String resolvePath(HttpServletRequest request) {
-        if (request == null || request.getRequestURI() == null) {
-            return "UNDEFINED";
-        }
-        return request.getRequestURI();
-    }
-
-    private ApiErrorResponse buildResponse(BusinessRuleException exception, HttpStatus status, HttpServletRequest request) {
-        return new ApiErrorResponse(
-                exception.getCode(),
-                exception.getMessage(),
-                status.value(),
-                resolvePath(request),
-                Instant.now()
+    // System Errors
+    @ExceptionHandler(Exception.class)
+    public ProblemDetail handleUnexpected(Exception exception, HttpServletRequest request) {
+        return new ProblemMaker(
+                "unknown-error",
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "Unknown Error",
+                request.getRequestURI()
         );
     }
 
+    // Business Errors
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<ApiErrorResponse> handleNotFound(ResourceNotFoundException exception, HttpServletRequest request) {
-        HttpStatus status = HttpStatus.NOT_FOUND;
-        ApiErrorResponse body = buildResponse(exception, status, request);
-        return ResponseEntity.status(status).body(body);
+    public ProblemDetail handleNotFound(ResourceNotFoundException exception,
+                                        HttpServletRequest request) {
+        return new ProblemMaker(
+                "resource-not-found-error",
+                HttpStatus.NOT_FOUND,
+                exception.getMessage(),
+                request.getRequestURI()
+        );
     }
 
     @ExceptionHandler(BusinessRuleException.class)
-    public ResponseEntity<ApiErrorResponse> handleBusinessRule(BusinessRuleException exception, HttpServletRequest request) {
-        HttpStatus status = HttpStatus.UNPROCESSABLE_CONTENT;
-        ApiErrorResponse body = buildResponse(exception, status, request);
-        return ResponseEntity.status(status).body(body);
+    public ProblemDetail handleBusinessRule(BusinessRuleException exception,
+                                            HttpServletRequest request) {
+        return new ProblemMaker(
+                "business-rule-error",
+                HttpStatus.UNPROCESSABLE_CONTENT,
+                exception.getMessage(),
+                request.getRequestURI()
+        );
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ProblemDetail handleHttpMessageNotReadable(HttpMessageNotReadableException exception,
+                                                      HttpServletRequest request) {
+        // TODO: Tell the invalid field if there is any to the client
+        return new ProblemMaker(
+                "parsing-error",
+                HttpStatus.BAD_REQUEST,
+                "Malformed JSON or Invalid Field Error",
+                request.getRequestURI()
+        );
     }
 
 
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ProblemDetail handleValidation(MethodArgumentNotValidException exception,
+                                          HttpServletRequest request) {
+        List<Violation> violations = new ArrayList<>();
+        for (FieldError error : exception.getFieldErrors()) {
+            violations.add(new Violation(error.getField(), error.getDefaultMessage()));
+        }
+        return new ProblemMaker(
+                "validation-error",
+                HttpStatus.BAD_REQUEST,
+                "Validation Error",
+                request.getRequestURI(),
+               violations
+        );
+    }
 }
