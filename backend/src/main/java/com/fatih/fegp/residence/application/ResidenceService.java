@@ -3,8 +3,9 @@ package com.fatih.fegp.residence.application;
 import com.fatih.fegp.residence.domain.Residence;
 import com.fatih.fegp.residence.domain.ResidenceErrors;
 import com.fatih.fegp.residence.domain.ResidenceRepository;
-import com.fatih.fegp.residence.web.ResidenceResponse;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 public class ResidenceService {
@@ -14,20 +15,36 @@ public class ResidenceService {
         this.residenceRepository = residenceRepository;
     }
 
-    public ResidenceResponse findByResidenceId(long residenceId) {
-        Residence record = residenceRepository.findByResidenceId(residenceId);
-        if (record == null) {
+    public Residence findByResidenceId(long residenceId) {
+        Residence residence = residenceRepository.findByResidenceId(residenceId);
+        if (residence == null) {
             throw new ResidenceErrors.ResidenceNotFound(residenceId);
         }
-        if (!record.isActive()) {
-            throw new ResidenceErrors.ResidenceInactive(residenceId);
+        residence.requireActive();
+        return residence;
+    }
+
+    public Residence insert(long residenceId, String city, String district, String neighborhood, boolean active) {
+        return residenceRepository.insert(new Residence(residenceId, city, district, neighborhood, active));
+    }
+
+    public Residence update(long residenceId, String city, String district, String neighborhood, boolean active) {
+        Residence residence = new Residence(residenceId, city, district, neighborhood, active);
+        if (!residenceRepository.update(residence)) {
+            throw new ResidenceErrors.ResidenceNotFound(residenceId);
         }
-        return new ResidenceResponse(
-                record.getNationalId(),
-                record.getCity(),
-                record.getDistrict(),
-                record.getNeighborhood(),
-                record.isActive()
-        );
+        return residence;
+    }
+
+    public Residence removeByResidenceId(long residenceId) {
+        Residence residence = residenceRepository.removeByResidenceId(residenceId);
+        if (residence == null) {
+            throw new ResidenceErrors.ResidenceNotFound(residenceId);
+        }
+        return residence;
+    }
+
+    public List<Residence> all(int page, int limit) {
+        return residenceRepository.all(Math.max(0, page), Math.max(1, limit));
     }
 }

@@ -22,7 +22,7 @@ public class CitizenTest {
                     "100",
                     "Ali",
                     "Baba",
-                    Instant.parse("2020-01-01T00:00:00 +03:00"),
+                    Instant.parse("2020-01-01T00:00:00+03:00"),
                     CitizenStatus.ACTIVE
             );
         });
@@ -32,10 +32,10 @@ public class CitizenTest {
     public void givenBlankName_whenSetName_thenThrowsCitizenNameBlankException() {
         assertThrows(CitizenErrors.CitizenNameBlank.class, () -> {
             new Citizen(
-                    "100",
+                    "10000000146",
                     "",
                     "Baba",
-                    Instant.parse("2020-01-01T00:00:00 +03:00"),
+                    Instant.parse("2020-01-01T00:00:00+03:00"),
                     CitizenStatus.ACTIVE
             );
         });
@@ -45,11 +45,11 @@ public class CitizenTest {
     public void givenInvalidStatus_whenSetStatus_thenThrowsInvalidStatusException() {
         assertThrows(CitizenErrors.CitizenInvalidStatus.class, () -> {
             new Citizen(
-                    "100",
+                    "10000000146",
                     "Ali",
                     "Baba",
-                    Instant.parse("2020-01-01T00:00:00 +03:00"),
-                   "test"
+                    Instant.parse("2020-01-01T00:00:00+03:00"),
+                    "test"
             );
         });
     }

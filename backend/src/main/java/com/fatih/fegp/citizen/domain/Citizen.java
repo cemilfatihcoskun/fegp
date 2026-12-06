@@ -19,15 +19,6 @@ public class Citizen {
         } catch (NumberFormatException exception) {
             throw new CitizenErrors.CitizenInvalidCitizenId(citizenId);
         }
-        try {
-            long id = Long.parseLong(citizenId);
-            if (!Citizen.validateCitizenId(id)) {
-                throw new CitizenErrors.CitizenInvalidCitizenId(citizenId);
-            }
-        } catch (NumberFormatException exception) {
-            throw new CitizenErrors.CitizenInvalidCitizenId(citizenId);
-        }
-
         if (!Citizen.validateName(firstName) || !Citizen.validateName(lastName)) {
             throw new CitizenErrors.CitizenNameBlank();
         }
@@ -39,16 +30,17 @@ public class Citizen {
         this.citizenId = citizenId;
         this.firstName = firstName;
         this.lastName = lastName;
+        this.birthDate = birthDate;
         this.status = CitizenStatus.valueOf(status);
     }
 
 
     public Citizen(String citizenId, String firstName, String lastName, Instant birthDate, CitizenStatus status) {
-        makeCitizen(citizenId, firstName, lastName, birthDate, status.toString());
+        makeCitizen(citizenId, firstName, lastName, birthDate, status == null ? null : status.name());
     }
 
-    public Citizen(String number, String ali, String baba, Instant parse, String test) {
-        makeCitizen(citizenId, firstName, lastName, birthDate, status.toString());
+    public Citizen(String citizenId, String firstName, String lastName, Instant birthDate, String status) {
+        makeCitizen(citizenId, firstName, lastName, birthDate, status);
     }
 
     private Citizen() {
@@ -65,6 +57,7 @@ public class Citizen {
         citizen.citizenId = citizenId;
         citizen.firstName = firstName;
         citizen.lastName = lastName;
+        citizen.birthDate = birthDate;
         citizen.status = status;
         return citizen;
     }
@@ -117,6 +110,20 @@ public class Citizen {
 
     public boolean isActive() {
         return status == CitizenStatus.ACTIVE;
+    }
+
+    public void suspend() {
+        setStatus(CitizenStatus.SUSPENDED);
+    }
+
+    public void activate() {
+        setStatus(CitizenStatus.ACTIVE);
+    }
+
+    public static void requireUnregistered(String citizenId, boolean registered) {
+        if (registered) {
+            throw new CitizenErrors.CitizenAlreadyExists(citizenId);
+        }
     }
 
     /**

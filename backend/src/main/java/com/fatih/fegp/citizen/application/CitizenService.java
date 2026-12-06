@@ -22,25 +22,19 @@ public class CitizenService {
     }
 
     public Citizen insert(String citizenId, String firstName, String lastName, Instant birthDate, CitizenStatus status) {
-        if (citizenRepository.existsByCitizenId(citizenId)) {
-            throw new CitizenErrors.CitizenAlreadyExists(citizenId);
-        }
+        Citizen.requireUnregistered(citizenId, citizenRepository.existsByCitizenId(citizenId));
         Citizen citizen = new Citizen(citizenId, firstName, lastName, birthDate, status);
         return citizenRepository.insert(citizen);
     }
 
     public Citizen save(Citizen citizen) {
         String citizenId = citizen.getCitizenId();
-        if (citizenRepository.existsByCitizenId(citizenId)) {
-            throw new CitizenErrors.CitizenAlreadyExists(citizenId);
-        }
+        Citizen.requireUnregistered(citizenId, citizenRepository.existsByCitizenId(citizenId));
         return citizenRepository.save(citizen);
     }
 
     public Citizen save(String citizenId, String firstName, String lastName, Instant birthDate, CitizenStatus status) {
-        if (citizenRepository.existsByCitizenId(citizenId)) {
-            throw new CitizenErrors.CitizenAlreadyExists(citizenId);
-        }
+        Citizen.requireUnregistered(citizenId, citizenRepository.existsByCitizenId(citizenId));
         Citizen citizen = new Citizen(citizenId, firstName, lastName, birthDate, status);
         return citizenRepository.save(citizen);
     }
@@ -61,20 +55,14 @@ public class CitizenService {
     }
 
     public Citizen suspend(String citizenId) {
-        Citizen citizen = citizenRepository.findByCitizenId(citizenId);
-        if (citizen == null) {
-            throw new CitizenErrors.CitizenNotFound(citizenId);
-        }
-        citizen.setStatus(CitizenStatus.SUSPENDED);
+        Citizen citizen = findByCitizenId(citizenId);
+        citizen.suspend();
         return citizenRepository.save(citizen);
     }
 
     public Citizen activate(String citizenId) {
-        Citizen citizen = citizenRepository.findByCitizenId(citizenId);
-        if (citizen == null) {
-            throw new CitizenErrors.CitizenNotFound(citizenId);
-        }
-        citizen.setStatus(CitizenStatus.ACTIVE);
+        Citizen citizen = findByCitizenId(citizenId);
+        citizen.activate();
         return citizenRepository.save(citizen);
     }
 }

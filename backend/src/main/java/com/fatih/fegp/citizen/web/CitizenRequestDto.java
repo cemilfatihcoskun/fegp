@@ -18,7 +18,7 @@ public record CitizenRequestDto(
         @NotBlank(message = "Last name is required.")
         String lastName,
 
-        @NotBlank(message = "Birth date is required.")
+        @NotNull(message = "Birth date is required.")
         Instant birthDate,
 
         @NotNull(message = "Status is required.")

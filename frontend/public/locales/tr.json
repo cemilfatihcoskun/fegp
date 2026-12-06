@@ -1,0 +1,50 @@
+{
+  "brand": {
+    "name": "FEGP",
+    "subtitle": "Yönetim paneli",
+    "title": "API Konsolu"
+  },
+  "modules": {
+    "heading": "Modüller",
+    "citizens": "Vatandaşlar",
+    "residences": "İkamet kayıtları"
+  },
+  "language": {
+    "label": "Arayüz dili",
+    "tr": "Türkçe",
+    "en": "English"
+  },
+  "operations": {
+    "heading": "İşlemler"
+  },
+  "actions": {
+    "list": "Listele",
+    "read": "Sorgula",
+    "create": "Oluştur",
+    "update": "Güncelle",
+    "remove": "Sil",
+    "activate": "Aktifleştir",
+    "suspend": "Askıya al"
+  },
+  "request": {
+    "heading": "İstek",
+    "page": "Sayfa",
+    "limit": "Sayfa boyutu",
+    "citizensId": "Vatandaş kimlik numarası",
+    "residencesId": "İkamet kayıt numarası",
+    "body": "JSON gövdesi",
+    "send": "İstek gönder",
+    "sending": "Gönderiliyor…"
+  },
+  "response": {
+    "heading": "Yanıt",
+    "waiting": "Yanıtı görmek için bir istek gönder.",
+    "pending": "Sunucudan yanıt bekleniyor…",
+    "empty": "Yanıt gövdesi boş."
+  },
+  "errors": {
+    "invalidJson": "İstek gövdesi geçerli bir JSON nesnesi olmalı.",
+    "network": "Sunucuya ulaşılamadı.",
+    "invalidId": "Kayıt numarasını gir."
+  }
+}

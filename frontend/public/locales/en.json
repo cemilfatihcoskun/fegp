@@ -1,0 +1,50 @@
+{
+  "brand": {
+    "name": "FEGP",
+    "subtitle": "Admin panel",
+    "title": "API Console"
+  },
+  "modules": {
+    "heading": "Modules",
+    "citizens": "Citizens",
+    "residences": "Residences"
+  },
+  "language": {
+    "label": "Interface language",
+    "tr": "Türkçe",
+    "en": "English"
+  },
+  "operations": {
+    "heading": "Operations"
+  },
+  "actions": {
+    "list": "List",
+    "read": "Look up",
+    "create": "Create",
+    "update": "Update",
+    "remove": "Delete",
+    "activate": "Activate",
+    "suspend": "Suspend"
+  },
+  "request": {
+    "heading": "Request",
+    "page": "Page",
+    "limit": "Page size",
+    "citizensId": "Citizen ID",
+    "residencesId": "Residence ID",
+    "body": "JSON body",
+    "send": "Send request",
+    "sending": "Sending…"
+  },
+  "response": {
+    "heading": "Response",
+    "waiting": "Send a request to see the response.",
+    "pending": "Waiting for the server…",
+    "empty": "The response body is empty."
+  },
+  "errors": {
+    "invalidJson": "The request body must be a valid JSON object.",
+    "network": "Could not reach the server.",
+    "invalidId": "Enter a record ID."
+  }
+}

@@ -6,6 +6,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.Instant;
@@ -19,6 +20,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@Transactional
 public class CitizenControllerIntegrationTest {
     @Autowired
     private MockMvc mockMvc;
@@ -32,16 +34,22 @@ public class CitizenControllerIntegrationTest {
         payload.put("citizenId", "10000000146");
         payload.put("firstName", "Ali");
         payload.put("lastName", "Baba");
-        payload.put("birthDate", Instant.parse("2000-01-01T00:00:00 +03:00"));
-        payload.put("citizenStatus", "ACTIVE");
+        payload.put("birthDate", Instant.parse("2000-01-01T00:00:00Z"));
+        payload.put("status", "ACTIVE");
 
         String requestBody = objectMapper.writeValueAsString(payload);
 
-        mockMvc.perform(post("/api/citizens").contentType(MediaType.APPLICATION_JSON).content(requestBody)).andExpect(status().isOk()).andExpect(jsonPath("$.name").value("Fatih"));
+        mockMvc.perform(post("/api/citizens").contentType(MediaType.APPLICATION_JSON).content(requestBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.firstName").value("Ali"));
+
+        mockMvc.perform(get("/api/citizens/10000000146"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.birthDate").value("2000-01-01T00:00:00Z"));
     }
 
     @Test
-    void shouldReturn406WhenCitizenNotFound() throws Exception {
+    void shouldReturn404WhenCitizenNotFound() throws Exception {
         mockMvc.perform(get("/api/citizens/100000000000")).andExpect(status().isNotFound());
     }
 
