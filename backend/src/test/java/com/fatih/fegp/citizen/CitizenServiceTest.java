@@ -1,5 +1,6 @@
-package com.fatih.fegp.citizen.application;
+package com.fatih.fegp.citizen;
 
+import com.fatih.fegp.citizen.application.CitizenService;
 import com.fatih.fegp.citizen.domain.Citizen;
 import com.fatih.fegp.citizen.domain.CitizenErrors;
 import com.fatih.fegp.citizen.domain.CitizenStatus;
@@ -26,20 +27,20 @@ class CitizenServiceTest {
     @DisplayName("Given citizen does not exist, when saving, then do not throw an exception.")
     void givenCitizenIdNotExists_whenSave_thenSavesCitizen() {
         // Given
-        String citizenId = "10000000146";
+        String id = "10000000146";
         String firstName = "Ali";
         String lastName = "Baba";
         Instant birthDate = Instant.parse("2000-01-01T00:00:00+03:00");
         CitizenStatus status = CitizenStatus.ACTIVE;
 
         // When
-        Citizen created = citizenService.insert(citizenId, firstName, lastName, birthDate, status);
+        Citizen created = citizenService.insert(id, firstName, lastName, birthDate, status);
 
         // Then
         assertNotNull(created);
-        Citizen found = citizenService.findByCitizenId(citizenId);
+        Citizen found = citizenService.findByCitizenId(id);
         assertNotNull(found);
-        assertEquals(created.getCitizenId(), found.getCitizenId());
+        assertEquals(created.getId(), found.getId());
         assertEquals(created.getFirstName(), found.getFirstName());
         assertEquals(created.getLastName(), found.getLastName());
         assertEquals(created.getBirthDate(), found.getBirthDate());
@@ -50,16 +51,16 @@ class CitizenServiceTest {
     @DisplayName("Given citizen exists, when saving, then throw an exception.")
     void shouldCitizenAlreadyExistsForSameCitizenId() {
         // Given
-        String citizenId = "10000000146";
+        String id = "10000000146";
         String firstName = "Ali";
         String lastName = "Baba";
         Instant birthDate = Instant.parse("2000-01-01T00:00:00+03:00");
         CitizenStatus status = CitizenStatus.ACTIVE;
-        citizenService.insert(citizenId, firstName, lastName, birthDate, status);
+        citizenService.insert(id, firstName, lastName, birthDate, status);
 
         // When
         BusinessRuleException e = assertThrows(BusinessRuleException.class, () -> {
-            citizenService.insert(citizenId, firstName, lastName, birthDate, status);
+            citizenService.insert(id, firstName, lastName, birthDate, status);
         });
 
         // Then

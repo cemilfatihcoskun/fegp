@@ -20,7 +20,7 @@ public class CitizenController {
     @PostMapping
     public ResponseEntity<CitizenResponseDto> create(@Valid @RequestBody CitizenRequestDto request) {
         Citizen citizen = citizenService.insert(
-                request.citizenId(),
+                request.id(),
                 request.firstName(),
                 request.lastName(),
                 request.birthDate(),
@@ -36,16 +36,16 @@ public class CitizenController {
         return ResponseEntity.ok(citizens);
     }
 
-    @GetMapping("/{citizenId}")
-    public ResponseEntity<CitizenResponseDto> readById(@PathVariable String citizenId) {
-        Citizen citizen = citizenService.findByCitizenId(citizenId);
+    @GetMapping("/{id}")
+    public ResponseEntity<CitizenResponseDto> readById(@PathVariable String id) {
+        Citizen citizen = citizenService.findByCitizenId(id);
         return ResponseEntity.ok(CitizenResponseDto.from(citizen));
     }
 
     @PutMapping
     public ResponseEntity<CitizenResponseDto> update(@Valid @RequestBody CitizenRequestDto request) {
         Citizen citizen = citizenService.update(
-                request.citizenId(),
+                request.id(),
                 request.firstName(),
                 request.lastName(),
                 request.birthDate(),
@@ -54,21 +54,21 @@ public class CitizenController {
         return ResponseEntity.ok(CitizenResponseDto.from(citizen));
     }
 
-    @DeleteMapping("/{citizenId}")
-    public ResponseEntity<CitizenResponseDto> delete(@PathVariable String citizenId) {
-        Citizen citizen = citizenService.delete(citizenId);
+    @DeleteMapping("/{id}")
+    public ResponseEntity<CitizenResponseDto> delete(@PathVariable String id) {
+        Citizen citizen = citizenService.delete(id);
         return ResponseEntity.ok(CitizenResponseDto.from(citizen));
     }
 
-    @GetMapping("/suspend/{citizenId}")
-    public ResponseEntity<CitizenResponseDto> suspendByCitizenId(@PathVariable String citizenId) {
-        Citizen citizen = citizenService.suspend(citizenId);
+    @GetMapping("/suspend/{id}")
+    public ResponseEntity<CitizenResponseDto> suspendByCitizenId(@PathVariable String id) {
+        Citizen citizen = citizenService.suspend(id);
         return ResponseEntity.ok(CitizenResponseDto.from(citizen));
     }
 
-    @GetMapping("/activate/{citizenId}")
-    public ResponseEntity<CitizenResponseDto> activateByCitizenId(@PathVariable String citizenId) {
-        Citizen citizen = citizenService.activate(citizenId);
+    @GetMapping("/activate/{id}")
+    public ResponseEntity<CitizenResponseDto> activateByCitizenId(@PathVariable String id) {
+        Citizen citizen = citizenService.activate(id);
         return ResponseEntity.ok(CitizenResponseDto.from(citizen));
     }
 }

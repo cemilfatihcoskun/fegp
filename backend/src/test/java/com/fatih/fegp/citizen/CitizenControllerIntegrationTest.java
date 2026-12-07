@@ -1,4 +1,4 @@
-package com.fatih.fegp.citizen.web;
+package com.fatih.fegp.citizen;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,8 +30,9 @@ public class CitizenControllerIntegrationTest {
 
     @Test
     void shouldCreateAndRetrieveCitizen() throws Exception {
+        String validId = "10000000146";
         Map<String, Object> payload = new LinkedHashMap<String, Object>();
-        payload.put("citizenId", "10000000146");
+        payload.put("id", validId);
         payload.put("firstName", "Ali");
         payload.put("lastName", "Baba");
         payload.put("birthDate", Instant.parse("2000-01-01T00:00:00Z"));
@@ -43,7 +44,7 @@ public class CitizenControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.firstName").value("Ali"));
 
-        mockMvc.perform(get("/api/citizens/10000000146"))
+        mockMvc.perform(get("/api/citizens/%s".formatted(validId)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.birthDate").value("2000-01-01T00:00:00Z"));
     }

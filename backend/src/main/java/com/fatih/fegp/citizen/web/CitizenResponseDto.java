@@ -5,11 +5,11 @@ import com.fatih.fegp.citizen.domain.CitizenStatus;
 
 import java.time.Instant;
 
-public record CitizenResponseDto(String citizenId, String firstName, String lastName, Instant birthDate,
+public record CitizenResponseDto(String id, String firstName, String lastName, Instant birthDate,
                                  CitizenStatus status) {
     public static CitizenResponseDto from(Citizen citizen) {
         return new CitizenResponseDto(
-                citizen.getCitizenId(),
+                citizen.getId(),
                 citizen.getFirstName(),
                 citizen.getLastName(),
                 citizen.getBirthDate(),

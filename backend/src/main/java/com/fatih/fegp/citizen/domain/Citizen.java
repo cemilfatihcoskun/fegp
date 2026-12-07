@@ -11,36 +11,32 @@ import java.util.Objects;
 @Table(name = "citizens")
 public class Citizen {
     @Id
-    @Column(name = "citizen_id", nullable = false, updatable = false)
-    private String citizenId;
+    @Column(name = "id", nullable = false, updatable = false)
+    private String id;
 
-    @Column(name = "firstName", nullable = false)
+    @Column(name = "first_name", nullable = false)
     private String firstName;
 
-    @Column(name = "lastName", nullable = false)
+    @Column(name = "last_name", nullable = false)
     private String lastName;
 
-    @Column(name = "birthDate", nullable = false)
+    @Column(name = "birth_date", nullable = false)
     private Instant birthDate;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     private CitizenStatus status;
 
-    @Version
-    @Column(name = "version")
-    private Long version;
-
     // To silence JPA
     protected Citizen() {
 
     }
 
-    private Citizen(String citizenId, String firstName, String lastName, Instant birthDate, CitizenStatus status) {
-        if (!validateCitizenId(citizenId)) {
-            throw CitizenErrors.invalidCitizenId(citizenId);
+    private Citizen(String id, String firstName, String lastName, Instant birthDate, CitizenStatus status) {
+        if (!validateId(id)) {
+            throw CitizenErrors.invalidId(id);
         }
-        this.citizenId = citizenId.trim();
+        this.id = id.trim();
 
         this.setFirstName(firstName);
         this.setLastName(lastName);
@@ -48,8 +44,8 @@ public class Citizen {
         this.setStatus(status);
     }
 
-    public static Citizen create(String citizenId, String firstName, String lastName, Instant birthDate, CitizenStatus status) {
-        return new Citizen(citizenId, firstName, lastName, birthDate, status);
+    public static Citizen create(String id, String firstName, String lastName, Instant birthDate, CitizenStatus status) {
+        return new Citizen(id, firstName, lastName, birthDate, status);
     }
 
     @Override
@@ -62,21 +58,25 @@ public class Citizen {
             return false;
         }
 
-        if (this.citizenId == null || other.citizenId == null) {
+        if (this.id == null || other.id == null) {
             return false;
         }
 
-        return Objects.equals(this.citizenId, other.citizenId);
+        return Objects.equals(this.id, other.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(citizenId);
+        return Objects.hashCode(id);
     }
 
 
-    public String getCitizenId() {
-        return citizenId;
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
     }
 
     public String getFirstName() {
@@ -155,7 +155,7 @@ public class Citizen {
      * @param id is a 11 digit national identity number
      * @return true if the national id is valid
      */
-    public static boolean validateCitizenId(long id) {
+    public static boolean validateId(long id) {
         if (id < 10_000_000_000L || id > 99_999_999_999L) {
             return false;
         }
@@ -180,17 +180,17 @@ public class Citizen {
         return tenthDigitCalculated == tenthDigitActual && eleventhDigitCalculated == eleventhDigitActual;
     }
 
-    public static boolean validateCitizenId(String citizenId) {
-        if (citizenId == null) {
+    public static boolean validateId(String id) {
+        if (id == null) {
             return false;
         }
-        String trimmed = citizenId.trim();
+        String trimmed = id.trim();
         if (trimmed.length() != 11) {
             return false;
         }
         try {
-            long id = Long.parseLong(trimmed);
-            return validateCitizenId(id);
+            long lid = Long.parseLong(trimmed);
+            return validateId(lid);
         } catch (NumberFormatException exception) {
             return false;
         }

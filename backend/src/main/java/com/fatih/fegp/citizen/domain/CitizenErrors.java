@@ -6,7 +6,7 @@ import com.fatih.fegp.common.error.domain.ResourceNotFoundException;
 import java.time.Instant;
 
 public final class CitizenErrors {
-    public static final String CITIZEN_INVALID_CITIZEN_ID = "CITIZEN_INVALID_CITIZEN_ID";
+    public static final String CITIZEN_INVALID_ID = "CITIZEN_INVALID_ID";
     public static final String CITIZEN_NOT_FOUND = "CITIZEN_NOT_FOUND";
     public static final String CITIZEN_ALREADY_EXISTS = "CITIZEN_ALREADY_EXISTS";
     public static final String CITIZEN_INVALID_STATUS = "CITIZEN_INVALID_STATUS";
@@ -41,8 +41,8 @@ public final class CitizenErrors {
         return new BusinessRuleException(CITIZEN_INVALID_STATUS, "Invalid citizen status.");
     }
 
-    public static BusinessRuleException invalidCitizenId(String citizenId) {
-        return new BusinessRuleException(CITIZEN_INVALID_CITIZEN_ID, "Invalid citizen id %s.".formatted(citizenId));
+    public static BusinessRuleException invalidId(String citizenId) {
+        return new BusinessRuleException(CITIZEN_INVALID_ID, "Invalid citizen id %s.".formatted(citizenId));
     }
 
     public static BusinessRuleException blankFirstName() {

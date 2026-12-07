@@ -11,7 +11,7 @@ import java.time.Instant;
 public record CitizenRequestDto(
         @NotNull(message = "Citizen ID is required.")
         @Pattern(regexp = "\\d{11}", message = "Citizen ID must be 11 digits.")
-        String citizenId,
+        String id,
 
         @NotBlank(message = "First name is required.")
         String firstName,

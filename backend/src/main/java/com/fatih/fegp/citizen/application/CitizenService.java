@@ -65,7 +65,7 @@ public class CitizenService {
     }
 
     public Citizen update(Citizen citizen2) {
-        Citizen citizen = findByCitizenId(citizen2.getCitizenId());
+        Citizen citizen = findByCitizenId(citizen2.getId());
 
         citizen.setFirstName(citizen2.getFirstName());
         citizen.setLastName(citizen2.getLastName());
