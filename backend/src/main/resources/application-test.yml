@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: "${DB_URL}"
-    username: "${DB_USER}"
-    password: "${DB_PASS}"
+    url: "${DB_TEST_URL}"
+    username: "${DB_TEST_USER}"
+    password: "${DB_TEST_PASS}"
     driver-class-name: "org.postgresql.Driver"
 
   jpa:

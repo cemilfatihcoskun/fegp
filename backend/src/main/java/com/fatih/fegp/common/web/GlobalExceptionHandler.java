@@ -3,6 +3,8 @@ package com.fatih.fegp.common.web;
 import com.fatih.fegp.common.error.domain.BusinessRuleException;
 import com.fatih.fegp.common.error.domain.ResourceNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -16,9 +18,12 @@ import java.util.List;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+    private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
     // System Errors
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleUnexpected(Exception exception, HttpServletRequest request) {
+        logger.error("Unexpected error occured at path: {}", request.getRequestURI(), exception);
         return new ProblemMaker(
                 "unknown-error",
                 HttpStatus.INTERNAL_SERVER_ERROR,

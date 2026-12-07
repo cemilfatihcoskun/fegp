@@ -1,26 +1,42 @@
 # Citizen
+Vatandaş kaydı
 
-Vatandaş kaydının kimlik bilgisini, adını, soyadını, doğum anını ve durumunu yönetir.
+## Nesne Yapısı
+citizens
+citizen_id VARCHAR(11) PRIMARY KEY,
+first_name VARCHAR(32) NOT NULL,
+last_name VARCHAR(16) NOT NULL,
+status VARCHAR(16) NOT NULL,
+birth_date TIMESTAMPTZ NOT NULL,
+version BIGINT NOT NULL DEFAULT 0
+
+## Kısıtlar
+- citizen_id lar validateCitizenId ile teyit edilip TCKN 11 haneli checksum a göre değer alır.
+- first_name, last_name blank olamaz.
+- status yalnızca ACTIVE, SUSPENDED, DEAD CitizenStatus enumlarından biri olabilir.
+- birth_date null, bugünden 150 yıl önce, bugünden sonra olamaz. 
 
 ## İş kuralları
+- activate, suspend entity metodları ile vatandaş aktifleştirilip pasifleştirilebilir.
 
-- `Citizen`, 11 haneli kimlik numarasının kontrol basamaklarını ve ad ile soyadın dolu olmasını doğrular. Durum değerleri `ACTIVE`, `SUSPENDED` ve `DEAD` olabilir.
-- Kayıt sırasında `CitizenService` kimliğin kayıtlı olup olmadığını repository üzerinden sorgular. Domain mevcut kimliği reddeder. PostgreSQL tablosunun birincil anahtarı `citizen_id` alanıdır.
-- Askıya alma ve aktifleştirme sırasıyla `SUSPENDED` ve `ACTIVE` durumunu atar. Mevcut uygulama kaynak duruma göre geçiş kısıtlaması uygulamaz.
-- HTTP isteğinde `birthDate` zorunlu bir `Instant` alanıdır. Kalıcı kayıt PostgreSQL ve JPA üzerinden tutulur.
+## Web kısmı
+GET /api/citizens?page=0&limit=10
+GET /api/citizens/{citizenId}
+POST /api/citizens
+PUT /api/citizens
+DELETE /api/citizens/{citizenId}
+GET /api/citizens/activate/{citizenId}
+GET /api/citizens/suspend/{citizenId}
 
-## HTTP sözleşmesi
-
-| İşlem | Uç nokta | Sonuç |
-| --- | --- | --- |
-| Kaydet | `POST /api/citizens` | 200 ve oluşturulan kayıt |
-| Listele | `GET /api/citizens?page=0&limit=10` | 200 ve vatandaş dizisi |
-| Sorgula | `GET /api/citizens/{citizenId}` | 200 ve kayıt, bulunamazsa 404 |
-| Sil | `DELETE /api/citizens/{citizenId}` | 200 ve silinen kayıt, bulunamazsa 404 |
-| Askıya al | `GET /api/citizens/suspend/{citizenId}` | 200 ve güncel kayıt, bulunamazsa 404 |
-| Aktifleştir | `GET /api/citizens/activate/{citizenId}` | 200 ve güncel kayıt, bulunamazsa 404 |
-| Mevcut PUT davranışı | `PUT /api/citizens` | POST ile aynı kayıt akışı |
-
-Kayıt gövdesi ve tekil kayıt cevabı `citizenId`, `firstName`, `lastName`, `birthDate` ve `status` alanlarını kullanır. Liste cevabı ayrıca `active` alanını içerir. JPA adaptörü `page` değerini en az 0, `limit` değerini en az 1 olarak uygular. Geçersiz gövde 400, geçersiz kimlik kontrol basamakları ve önceden kayıtlı kimlik 422 döner.
-
-PUT üzerinden mevcut kaydın güncellenmesi için ürün davranışı henüz tanımlanmadı.
+## Hatalar
+CITIZEN_NOT_FOUND
+CITIZEN_INVALID_CITIZEN_ID
+CITIZEN_ALREADY_EXISTS
+CITIZEN_INVALID_STATUS
+CITIZEN_INACTIVE
+CITIZEN_ACTIVE
+CITIZEN_BLANK_FIRST_NAME
+CITIZEN_BLANK_LAST_NAME
+CITIZEN_EMPTY_BIRTHDAY
+CITIZEN_TOO_OLD
+CITIZEN_FUTURE_BIRTHDAY

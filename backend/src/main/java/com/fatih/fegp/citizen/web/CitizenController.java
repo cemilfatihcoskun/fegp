@@ -3,10 +3,10 @@ package com.fatih.fegp.citizen.web;
 import com.fatih.fegp.citizen.application.CitizenService;
 import com.fatih.fegp.citizen.domain.Citizen;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/citizens")
@@ -26,13 +26,13 @@ public class CitizenController {
                 request.birthDate(),
                 request.status()
         );
-        return ResponseEntity.ok(CitizenResponseDto.from(citizen));
+        return ResponseEntity.status(HttpStatus.CREATED).body(CitizenResponseDto.from(citizen));
     }
 
     @GetMapping
-    public ResponseEntity<List<Citizen>> readAll(@RequestParam(defaultValue = "0") int page,
-                                             @RequestParam(defaultValue = "10") int limit) {
-        List<Citizen> citizens = citizenService.all(page, limit);
+    public ResponseEntity<Page<CitizenResponseDto>> readAll(@RequestParam(defaultValue = "0") int page,
+                                                 @RequestParam(defaultValue = "10") int limit) {
+        Page<CitizenResponseDto> citizens = citizenService.all(page, limit).map(CitizenResponseDto::from);
         return ResponseEntity.ok(citizens);
     }
 
@@ -44,7 +44,7 @@ public class CitizenController {
 
     @PutMapping
     public ResponseEntity<CitizenResponseDto> update(@Valid @RequestBody CitizenRequestDto request) {
-        Citizen citizen = citizenService.insert(
+        Citizen citizen = citizenService.update(
                 request.citizenId(),
                 request.firstName(),
                 request.lastName(),
@@ -56,7 +56,7 @@ public class CitizenController {
 
     @DeleteMapping("/{citizenId}")
     public ResponseEntity<CitizenResponseDto> delete(@PathVariable String citizenId) {
-        Citizen citizen = citizenService.removeByCitizenId(citizenId);
+        Citizen citizen = citizenService.delete(citizenId);
         return ResponseEntity.ok(CitizenResponseDto.from(citizen));
     }
 

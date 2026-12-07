@@ -2,12 +2,14 @@ package com.fatih.fegp.citizen.application;
 
 import com.fatih.fegp.citizen.domain.Citizen;
 import com.fatih.fegp.citizen.domain.CitizenErrors;
-import com.fatih.fegp.citizen.domain.CitizenRepository;
 import com.fatih.fegp.citizen.domain.CitizenStatus;
+import com.fatih.fegp.citizen.infrastructure.CitizenRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
-import java.util.List;
 
 @Service
 public class CitizenService {
@@ -17,41 +19,71 @@ public class CitizenService {
         this.citizenRepository = citizenRepository;
     }
 
-    public List<Citizen> all(int page, int limit) {
-        return citizenRepository.all(page, limit);
-    }
 
     public Citizen insert(String citizenId, String firstName, String lastName, Instant birthDate, CitizenStatus status) {
-        Citizen.requireUnregistered(citizenId, citizenRepository.existsByCitizenId(citizenId));
-        Citizen citizen = new Citizen(citizenId, firstName, lastName, birthDate, status);
-        return citizenRepository.insert(citizen);
-    }
+        if (citizenId != null && citizenRepository.existsById(citizenId.trim())) {
+            throw CitizenErrors.alreadyExists(citizenId);
+        }
 
-    public Citizen save(Citizen citizen) {
-        String citizenId = citizen.getCitizenId();
-        Citizen.requireUnregistered(citizenId, citizenRepository.existsByCitizenId(citizenId));
+        Citizen citizen = Citizen.create(citizenId, firstName, lastName, birthDate, status);
         return citizenRepository.save(citizen);
     }
 
-    public Citizen save(String citizenId, String firstName, String lastName, Instant birthDate, CitizenStatus status) {
-        Citizen.requireUnregistered(citizenId, citizenRepository.existsByCitizenId(citizenId));
-        Citizen citizen = new Citizen(citizenId, firstName, lastName, birthDate, status);
-        return citizenRepository.save(citizen);
+
+    // TODO: Check the page and limit conditions what will be happen if they would give 1M etc.
+    public Page<Citizen> all(int page, int limit) {
+        int safePage = Math.max(0, page);
+        int safeLimit = Math.max(1, limit);
+        Pageable pageable = PageRequest.of(safePage, safeLimit);
+        return citizenRepository.findAll(pageable);
     }
 
     public Citizen findByCitizenId(String citizenId) {
-        Citizen citizen = citizenRepository.findByCitizenId(citizenId);
-        if (citizen == null) {
-            throw new CitizenErrors.CitizenNotFound(citizenId);
+        if (citizenId == null) {
+            citizenId = "empty";
         }
-        return citizen;
+
+        String finalCitizenId = citizenId;
+        return citizenRepository.findById(citizenId.trim()).orElseThrow(() -> CitizenErrors.notFound(finalCitizenId));
     }
 
-    public Citizen removeByCitizenId(String citizenId) {
-        if (!citizenRepository.existsByCitizenId(citizenId)) {
-            throw new CitizenErrors.CitizenNotFound(citizenId);
+
+    public Citizen update(String citizenId, String firstName, String lastName, Instant birthDate, CitizenStatus status) {
+        Citizen citizen = findByCitizenId(citizenId);
+
+        citizen.setFirstName(firstName);
+        citizen.setLastName(lastName);
+        citizen.setBirthDate(birthDate);
+        if (status == CitizenStatus.ACTIVE) {
+            citizen.activate();
         }
-        return citizenRepository.removeByCitizenId(citizenId);
+        else if (status == CitizenStatus.SUSPENDED) {
+            citizen.suspend();
+        }
+
+        return citizenRepository.save(citizen);
+    }
+
+    public Citizen update(Citizen citizen2) {
+        Citizen citizen = findByCitizenId(citizen2.getCitizenId());
+
+        citizen.setFirstName(citizen2.getFirstName());
+        citizen.setLastName(citizen2.getLastName());
+        citizen.setBirthDate(citizen2.getBirthDate());
+        if (citizen2.getStatus() == CitizenStatus.ACTIVE) {
+            citizen.activate();
+        }
+        else if (citizen2.getStatus() == CitizenStatus.SUSPENDED) {
+            citizen.suspend();
+        }
+
+        return citizenRepository.save(citizen);
+    }
+
+    public Citizen delete(String citizenId) {
+        Citizen citizen = findByCitizenId(citizenId);
+        citizenRepository.delete(citizen);
+        return citizen;
     }
 
     public Citizen suspend(String citizenId) {
