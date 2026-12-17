@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(#{nav.buildings}, ~{::section}, 'buildings')}">
+<body>
+<section>
+  <div class="row">
+    <h1 id="list-heading" th:text="#{nav.buildings}"></h1>
+    <a class="button" th:href="@{/buildings/new}" th:text="#{building.new}"></a>
+  </div>
+  <p class="alert alert-success" role="status" th:if="${successMessage}" th:text="#{${successMessage}}"></p>
+
+  <form th:replace="~{layout/lists :: searchForm(#{building.search})}"></form>
+  <p id="list-announcement" class="visually-hidden" role="status" aria-atomic="true"></p>
+
+  <div id="list-results" tabindex="-1" th:fragment="results">
+    <p class="list-count" data-list-count th:text="#{search.count(${resultsPage.totalElements})}"></p>
+    <p th:if="${resultsPage.empty and !query.isEmpty()}" th:text="#{search.noMatches}"></p>
+    <p th:if="${resultsPage.empty and query.isEmpty()}" th:text="#{building.empty}"></p>
+
+    <div class="table-region" role="region" aria-labelledby="list-heading" tabindex="0"
+         th:unless="${resultsPage.empty}">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col" th:text="#{building.id}"></th>
+            <th scope="col" th:text="#{building.name}"></th>
+            <th scope="col" th:text="#{building.category}"></th>
+            <th scope="col" th:text="#{building.city}"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="building : ${resultsPage.content}">
+            <td><a th:href="@{/buildings/{id}(id=${building.id})}" th:text="${building.id}"></a></td>
+            <td th:text="${building.name}"></td>
+            <td th:text="#{${'building.category.' + building.category.name()}}"></td>
+            <td th:text="${building.city}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav th:replace="~{layout/lists :: pagination}"></nav>
+  </div>
+</section>
+</body>
+</html>

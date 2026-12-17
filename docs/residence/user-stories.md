@@ -1,22 +1,28 @@
-# Residence user story’leri
+# Residence kullanıcı hikâyeleri
 
-## Adres sorgulama
+## Bina kaydı
 
-Adres bilgisine ihtiyaç duyan kullanıcı olarak kayıt numarasıyla aktif ikamet adresini görmek istiyorum.
+Kayıt görevlisi olarak binayı adres ve koordinat bilgileriyle kaydetmek istiyorum.
 
-- Repository’de aktif kayıt varsa sorgu 200 ile şehir, ilçe, mahalle ve `active: true` döner.
-- Aynı anahtar için pasif kayıt varsa sorgu 422, kayıt yoksa 404 döner.
+- Geçerli kayıtta bina kimliği, kategori, adres bileşenleri ve koordinatlar `buildings` tablosundan geri okunabilir. Bina adı boş bırakılabilir.
+- Zorunlu bir metin alanı boşsa veya sütun uzunluğunu aşıyorsa entity bir iş kuralı hatası döndürür.
 
-## Adres kaydı oluşturma ve listeleme
+## Bina yönetimi
 
-Kayıt görevlisi olarak ikamet adresini kaydetmek ve kayıtları sayfalayarak görmek istiyorum.
+Kayıt görevlisi olarak bina kayıtlarını listelemek, incelemek, güncellemek ve gerektiğinde silmek istiyorum.
 
-- Geçerli POST isteği 200 ve yeni kaydı döndürür. Aynı anahtarla sonraki POST 422 döner ve mevcut adresi korur.
-- Eksik veya geçersiz gövde 400 döner. Liste aktif ve pasif kayıtları anahtar sırasıyla içerir.
+- Geçerli form gönderilince detay sayfasında kategori, adres ve koordinatlar görünür. Aynı bina numarasıyla tekrar kayıt mevcut binayı değiştirmez ve formda hata gösterir.
+- Düzenleme formu mevcut alanları gösterir. Gövdede başka bir bina numarası gönderilse bile güncelleme URL'deki kayda uygulanır.
+- Bağlı ikamet kaydı olmayan bina silinince listeye dönülür ve sonraki detay sorgusu 404 verir. Bağlı ikamet kaydı olan bina için detay sayfasında hata görünür.
+- İngilizce seçildiğinde liste, form ve detay ekranlarındaki başlıklar ve kategori adları İngilizce görünür. Dil seçimi sonraki sayfalarda korunur.
+- Eksik şehirle gönderilen formda odak hata özetine gelir. Şehir hatasının bağlantısı etkinleştirildiğinde odak şehir alanına geçer.
+- Şehir veya bina adı yazıldığında 200 ms sonra yalnızca eşleşen binalar görünür. İkinci sayfaya geçildiğinde filtre ve sayfa boyutu korunur.
+- Eşleşme yoksa sonuç bulunamadığı bildirilir. Arama temizlenince liste ilk sayfadan başlar.
 
-## Adres güncelleme ve silme
+## İkamet kaydı
 
-Kayıt görevlisi olarak adres bilgilerini ve durumunu güncellemek, gerektiğinde kaydı silmek istiyorum.
+Kayıt görevlisi olarak bir vatandaşın ikametini bina ve inceleyen görevli kimlikleriyle kaydetmek istiyorum.
 
-- Mevcut anahtar ile PUT isteği güncellenmiş adresi döndürür. Pasif kayıt güncellenerek tekrar aktifleştirilebilir.
-- Başarılı DELETE silinen kaydı döndürür. Silinen veya bulunmayan anahtar için tekil GET, PUT ve DELETE 404 döner.
+- Kayıt eklendiğinde kimlik `citizen_residence_seq` dizisinden üretilir. Vatandaş, bina ve görevli kimlikleri, durum ve oluşturulma zamanı kayıttan geri okunabilir.
+- Görevli kimliği eksikse entity bir iş kuralı hatası döndürür. Verilen vatandaş, bina veya görevli kimliği ilgili tabloda yoksa PostgreSQL eklemeyi reddeder.
+- İç kapı numarası, ret gerekçesi ve inceleme zamanı boş olarak kaydedilebilir.

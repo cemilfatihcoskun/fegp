@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(#{building.detail}, ~{::section}, 'buildings')}">
+<body>
+<section>
+  <div class="row">
+    <h1 th:text="#{building.detail}"></h1>
+    <a class="button secondary" th:href="@{/buildings}" th:text="#{action.backToList}"></a>
+  </div>
+  <p class="alert alert-success" role="status" th:if="${successMessage}" th:text="#{${successMessage}}"></p>
+  <p class="alert alert-error" role="alert" th:if="${errorMessage}" th:text="#{${errorMessage}}"></p>
+
+  <dl class="summary-list">
+    <div>
+      <dt th:text="#{building.id}"></dt>
+      <dd th:text="${building.id}"></dd>
+    </div>
+    <div>
+      <dt th:text="#{building.name}"></dt>
+      <dd th:text="${building.name}"></dd>
+    </div>
+    <div>
+      <dt th:text="#{building.category}"></dt>
+      <dd th:text="#{${'building.category.' + building.category.name()}}"></dd>
+    </div>
+    <div>
+      <dt th:text="#{building.city}"></dt>
+      <dd th:text="${building.city}"></dd>
+    </div>
+    <div>
+      <dt th:text="#{building.district}"></dt>
+      <dd th:text="${building.district}"></dd>
+    </div>
+    <div>
+      <dt th:text="#{building.neighborhood}"></dt>
+      <dd th:text="${building.neighborhood}"></dd>
+    </div>
+    <div>
+      <dt th:text="#{building.street}"></dt>
+      <dd th:text="${building.street}"></dd>
+    </div>
+    <div>
+      <dt th:text="#{building.exteriorDoor}"></dt>
+      <dd th:text="${building.exteriorDoor}"></dd>
+    </div>
+    <div>
+      <dt th:text="#{building.latitude}"></dt>
+      <dd th:text="${building.latitude}"></dd>
+    </div>
+    <div>
+      <dt th:text="#{building.longitude}"></dt>
+      <dd th:text="${building.longitude}"></dd>
+    </div>
+  </dl>
+
+  <div class="actions">
+    <a class="button" th:href="@{/buildings/{id}/edit(id=${building.id})}" th:text="#{action.edit}"></a>
+    <form th:action="@{/buildings/{id}/delete(id=${building.id})}" method="post">
+      <button class="button danger" type="submit" th:text="#{action.delete}"></button>
+    </form>
+  </div>
+</section>
+</body>
+</html>

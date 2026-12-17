@@ -3,6 +3,8 @@ spring:
     name: "fegp"
   profiles:
     active: "dev"
+  messages:
+    fallback-to-system-locale: false
   flyway:
     enabled: true
     locations: classpath:db/migration/postgresql

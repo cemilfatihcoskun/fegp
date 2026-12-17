@@ -1,0 +1,25 @@
+<th:block th:replace="~{layout :: layout(~{::section})}">
+  <section>
+    <h2 th:text="${title ?: 'Hata Oluştu'}">Hata Oluştu</h2>
+
+    <div role="alert">
+      <p>
+        <strong>Durum Kodu:</strong>
+        <span th:text="${status ?: 500}">500</span>
+      </p>
+      <p th:text="${message ?: 'İşlem sırasında beklenmeyen bir hata oluştu.'}">
+        İşlem sırasında beklenmeyen bir hata oluştu.
+      </p>
+      <p th:if="${path}">
+        <strong>İstek Yolu:</strong>
+        <code th:text="${path}"></code>
+      </p>
+    </div>
+
+    <p>
+      <a th:href="@{/}">Ana Sayfaya Dön</a>
+      |
+      <button type="button" onclick="history.back()">Önceki Sayfaya Dön</button>
+    </p>
+  </section>
+</th:block>

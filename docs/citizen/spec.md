@@ -20,13 +20,26 @@ version BIGINT NOT NULL DEFAULT 0
 - activate, suspend entity metodları ile vatandaş aktifleştirilip pasifleştirilebilir.
 
 ## Web kısmı
-GET /api/citizens?page=0&limit=10
-GET /api/citizens/{citizenId}
-POST /api/citizens
-PUT /api/citizens
-DELETE /api/citizens/{citizenId}
-GET /api/citizens/activate/{citizenId}
-GET /api/citizens/suspend/{citizenId}
+
+| İşlem | Uç nokta |
+| --- | --- |
+| Liste | `GET /citizens?page=0&limit=10` |
+| Detay | `GET /citizens/{id}` |
+| Yeni kayıt formu | `GET /citizens/new` |
+| Kayıt oluşturma | `POST /citizens` |
+| Düzenleme formu | `GET /citizens/{id}/edit` |
+| Bilgileri güncelleme | `POST /citizens/{id}` |
+| Askıya alma | `POST /citizens/{id}/suspend` |
+| Aktifleştirme | `POST /citizens/{id}/activate` |
+| Silme | `POST /citizens/{id}/delete` |
+
+Thymeleaf, `CitizenForm` üzerinden form alanlarını bağlar. Doğum tarihi kayda UTC gün başlangıcı olarak aktarılır. Başarılı kayıt, güncelleme ve durum değişikliği detay sayfasına, silme işlemi listeye yönlendirir. Hatalı form tekrar gösterilir ve girilen alanlar korunur. Bulunamayan kayıtta HTML hata sayfası 404 ile döner.
+
+Arayüz varsayılan olarak Türkçedir. Gezinme çubuğundan İngilizce seçilebilir ve tercih oturum boyunca korunur. Vatandaş durumları liste, detay ve formlarda seçili dilin etiketleriyle gösterilir.
+
+Vatandaş formları alan hatasını girdinin yanında ve formun başındaki hata özetinde gösterir. Geçersiz gönderimden sonra odak özete taşınır.
+
+Liste `q` parametresiyle kimlik numarası ve ad soyadda alt dize arar. Sonuçlar kimlik sırasındadır. `page` sıfır tabanlıdır, `limit` varsayılan 10 ve en fazla 50'dir. HTMX aramayı son değişiklikten 200 ms sonra ilk sayfada başlatır. Sonraki ve önceki sayfa bağlantıları terimi ve sayfa boyutunu taşır. Arama formu JavaScript kapalıyken GET ile gönderilebilir.
 
 ## Hatalar
 CITIZEN_NOT_FOUND

@@ -7,9 +7,10 @@ import com.fatih.fegp.citizen.infrastructure.CitizenRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
-import java.time.Instant;
+import java.time.LocalDate;
 
 @Service
 public class CitizenService {
@@ -20,46 +21,45 @@ public class CitizenService {
     }
 
 
-    public Citizen insert(String citizenId, String firstName, String lastName, Instant birthDate, CitizenStatus status) {
-        if (citizenId != null && citizenRepository.existsById(citizenId.trim())) {
-            throw CitizenErrors.alreadyExists(citizenId);
+    public Citizen insert(String id, String firstName, String lastName, LocalDate birthDate, CitizenStatus status) {
+        if (id != null && citizenRepository.existsById(id.trim())) {
+            throw CitizenErrors.alreadyExists(id);
         }
 
-        Citizen citizen = Citizen.create(citizenId, firstName, lastName, birthDate, status);
+        Citizen citizen = Citizen.create(id, firstName, lastName, birthDate, status);
         return citizenRepository.save(citizen);
     }
 
 
-    // TODO: Check the page and limit conditions what will be happen if they would give 1M etc.
-    public Page<Citizen> all(int page, int limit) {
-        int safePage = Math.max(0, page);
-        int safeLimit = Math.max(1, limit);
-        Pageable pageable = PageRequest.of(safePage, safeLimit);
+    public Page<Citizen> all(int page, int size) {
+        Sort sort = Sort.by("id").ascending();
+
+        Pageable pageable = PageRequest.of(page, size, sort);
         return citizenRepository.findAll(pageable);
     }
 
-    public Citizen findByCitizenId(String citizenId) {
-        if (citizenId == null) {
-            citizenId = "empty";
+    public Page<Citizen> search(String query, int page, int limit) {
+        return citizenRepository.search(query, listPage(page, limit));
+    }
+
+    private Pageable listPage(int page, int limit) {
+        return PageRequest.of(Math.max(0, page), Math.min(Math.max(1, limit), 50), Sort.by("id"));
+    }
+
+    public Citizen findByCitizenId(String id) {
+        if (id == null) {
+            id = "empty";
         }
 
-        String finalCitizenId = citizenId;
-        return citizenRepository.findById(citizenId.trim()).orElseThrow(() -> CitizenErrors.notFound(finalCitizenId));
+        String finalCitizenId = id;
+        return citizenRepository.findById(id.trim()).orElseThrow(() -> CitizenErrors.notFound(finalCitizenId));
     }
 
 
-    public Citizen update(String citizenId, String firstName, String lastName, Instant birthDate, CitizenStatus status) {
-        Citizen citizen = findByCitizenId(citizenId);
+    public Citizen update(String id, String firstName, String lastName, LocalDate birthDate, CitizenStatus status) {
+        Citizen citizen = findByCitizenId(id);
 
-        citizen.setFirstName(firstName);
-        citizen.setLastName(lastName);
-        citizen.setBirthDate(birthDate);
-        if (status == CitizenStatus.ACTIVE) {
-            citizen.activate();
-        }
-        else if (status == CitizenStatus.SUSPENDED) {
-            citizen.suspend();
-        }
+        citizen.update(firstName, lastName, birthDate, status);
 
         return citizenRepository.save(citizen);
     }
@@ -67,34 +67,37 @@ public class CitizenService {
     public Citizen update(Citizen citizen2) {
         Citizen citizen = findByCitizenId(citizen2.getId());
 
-        citizen.setFirstName(citizen2.getFirstName());
-        citizen.setLastName(citizen2.getLastName());
-        citizen.setBirthDate(citizen2.getBirthDate());
-        if (citizen2.getStatus() == CitizenStatus.ACTIVE) {
-            citizen.activate();
-        }
-        else if (citizen2.getStatus() == CitizenStatus.SUSPENDED) {
-            citizen.suspend();
-        }
+        citizen.update(
+                citizen2.getFirstName(),
+                citizen2.getLastName(),
+                citizen2.getBirthDate(),
+                citizen2.getStatus()
+        );
 
         return citizenRepository.save(citizen);
     }
 
-    public Citizen delete(String citizenId) {
-        Citizen citizen = findByCitizenId(citizenId);
+    public Citizen delete(String id) {
+        Citizen citizen = findByCitizenId(id);
         citizenRepository.delete(citizen);
         return citizen;
     }
 
-    public Citizen suspend(String citizenId) {
-        Citizen citizen = findByCitizenId(citizenId);
+    public Citizen suspend(String id) {
+        Citizen citizen = findByCitizenId(id);
         citizen.suspend();
         return citizenRepository.save(citizen);
     }
 
-    public Citizen activate(String citizenId) {
-        Citizen citizen = findByCitizenId(citizenId);
+    public Citizen activate(String id) {
+        Citizen citizen = findByCitizenId(id);
         citizen.activate();
+        return citizenRepository.save(citizen);
+    }
+
+    public Citizen markAsDead(String id) {
+        Citizen citizen = findByCitizenId(id);
+        citizen.markAsDead();
         return citizenRepository.save(citizen);
     }
 }

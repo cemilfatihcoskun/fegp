@@ -1,0 +1,48 @@
+<th:block th:replace="~{layout :: layout(~{::section})}">
+  <section>
+    <h2>Yeni Vatandaş Kaydı</h2>
+
+    <form method="post" th:action="@{/citizens}" th:object="${form}">
+      <div th:if="${#fields.hasGlobalErrors()}" role="alert">
+        <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+      </div>
+
+      <p>
+        <label for="id">Kimlik Numarası</label><br>
+        <input id="id" type="text" th:field="*{id}">
+        <span th:if="${#fields.hasErrors('id')}" th:errors="*{citizenId}"></span>
+      </p>
+
+      <p>
+        <label for="firstName">İsmi</label><br>
+        <input id="firstName" type="text" th:field="*{firstName}">
+        <span th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}"></span>
+      </p>
+
+      <p>
+        <label for="lastName">Soyismi</label><br>
+        <input id="lastName" type="text" th:field="*{lastName}">
+        <span th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}"></span>
+      </p>
+
+      <p>
+        <label for="birthDate">Doğum Tarihi</label><br>
+        <input id="birthDate" type="date" th:field="*{birthDate}">
+        <span th:if="${#fields.hasErrors('birthDate')}" th:errors="*{birthDate}"></span>
+      </p>
+
+      <p>
+        <label for="status">Durumu</label><br>
+        <select id="status" th:field="*{status}">
+          <option value="ACTIVE">Aktif</option>
+          <option value="SUSPENDED">Pasif</option>
+          <option value="DEAD">Ölü</option>
+        </select>
+        <span th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></span>
+      </p>
+
+      <button type="submit">Kaydet</button>
+      <a th:href="@{/citizens}">İptal</a>
+    </form>
+  </section>
+</th:block>

@@ -1,10 +1,12 @@
 package com.fatih.fegp.citizen.domain;
 
+import com.fatih.fegp.common.error.DomainGuard;
 import jakarta.persistence.*;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
-import java.time.ZonedDateTime;
 import java.util.Objects;
 
 @Entity
@@ -21,7 +23,7 @@ public class Citizen {
     private String lastName;
 
     @Column(name = "birth_date", nullable = false)
-    private Instant birthDate;
+    private LocalDate birthDate;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
@@ -29,23 +31,45 @@ public class Citizen {
 
     // To silence JPA
     protected Citizen() {
-
     }
 
-    private Citizen(String id, String firstName, String lastName, Instant birthDate, CitizenStatus status) {
+    private Citizen(String id,
+                    String firstName,
+                    String lastName,
+                    LocalDate birthDate,
+                    CitizenStatus status) {
         if (!validateId(id)) {
             throw CitizenErrors.invalidId(id);
         }
         this.id = id.trim();
-
-        this.setFirstName(firstName);
-        this.setLastName(lastName);
-        this.setBirthDate(birthDate);
-        this.setStatus(status);
+        update(firstName, lastName, birthDate, status);
     }
 
-    public static Citizen create(String id, String firstName, String lastName, Instant birthDate, CitizenStatus status) {
+    public static Citizen create(String id, String firstName, String lastName, LocalDate birthDate, CitizenStatus status) {
         return new Citizen(id, firstName, lastName, birthDate, status);
+    }
+
+    public void update(String firstName,
+                  String lastName,
+                  LocalDate birthDate,
+                  CitizenStatus status) {
+        // TODO: Check whether using utc is problematic or not
+        ZoneId zoneId = ZoneId.of("+00:00");
+        Instant today = LocalDate.now(ZoneOffset.UTC).atStartOfDay(zoneId).toInstant();
+        Instant minBirthDate = LocalDate.of(1870, 1, 1).atStartOfDay(zoneId).toInstant();
+        Instant birthDate2 = birthDate.atStartOfDay(zoneId).toInstant();
+
+        DomainGuard.requireNonBlank(firstName, CitizenErrors::blankFirstName);
+        DomainGuard.requireNonBlank(lastName, CitizenErrors::blankLastName);
+        DomainGuard.requireNonNull(birthDate, CitizenErrors::emptyBirthdate);
+        DomainGuard.requireNotBefore(birthDate2, minBirthDate, CitizenErrors::tooOldBirthdate);
+        DomainGuard.requireNotAfter(birthDate2, today, CitizenErrors::futureBirthdate);
+        DomainGuard.requireNonNull(status, CitizenErrors::invalidStatus);
+
+        this.firstName = firstName.trim();
+        this.lastName = lastName.trim();
+        this.birthDate = birthDate;
+        this.status = status;
     }
 
     @Override
@@ -75,62 +99,20 @@ public class Citizen {
         return id;
     }
 
-    public void setId(String id) {
-        this.id = id;
-    }
-
     public String getFirstName() {
         return firstName;
-    }
-
-    public void setFirstName(String firstName) {
-        if (!validateName(firstName)) {
-            throw CitizenErrors.blankFirstName();
-        }
-        this.firstName = firstName.trim();
     }
 
     public String getLastName() {
         return lastName;
     }
 
-    public void setLastName(String lastName) {
-        if (!validateName(lastName)) {
-            throw CitizenErrors.blankLastName();
-        }
-        this.lastName = lastName.trim();
-    }
-
-    public Instant getBirthDate() {
+    public LocalDate getBirthDate() {
         return birthDate;
-    }
-
-    public void setBirthDate(Instant birthDate) {
-        if (birthDate == null) {
-            throw CitizenErrors.emptyBirthdate();
-        }
-        else {
-            if (birthDate.isAfter(Instant.now())) {
-                throw CitizenErrors.futureBirthdate(birthDate);
-            }
-
-            Instant oneFiftyYearsBeforeNow = ZonedDateTime.now(ZoneOffset.UTC).minusYears(150).toInstant();
-            if (birthDate.isBefore(oneFiftyYearsBeforeNow)) {
-                throw CitizenErrors.tooOldBirthdate(birthDate);
-            }
-        }
-        this.birthDate = birthDate;
     }
 
     public CitizenStatus getStatus() {
         return status;
-    }
-
-    private void setStatus(CitizenStatus status) {
-        if (status == null) {
-            throw CitizenErrors.invalidStatus();
-        }
-        this.status = status;
     }
 
     public boolean isActive() {
@@ -138,11 +120,15 @@ public class Citizen {
     }
 
     public void suspend() {
-        setStatus(CitizenStatus.SUSPENDED);
+        this.status = CitizenStatus.SUSPENDED;
     }
 
     public void activate() {
-        setStatus(CitizenStatus.ACTIVE);
+        this.status = CitizenStatus.ACTIVE;
+    }
+
+    public void markAsDead() {
+        this.status = CitizenStatus.DEAD;
     }
 
     /**
@@ -152,51 +138,45 @@ public class Citizen {
      * sum(1,2,3,4,5,6,7,8,9,10) % 10
      * </p>
      *
-     * @param id is a 11 digit national identity number
+     * @param id is 11 digit national identity number
      * @return true if the national id is valid
      */
-    public static boolean validateId(long id) {
-        if (id < 10_000_000_000L || id > 99_999_999_999L) {
-            return false;
-        }
-
-        // Starts from the 9th digit
-        // Divides the id by 10 in each step
-        long oddDigitsSum = 0;
-        long evenDigitsSum = 0;
-        for (long n = id / 100; n > 0; n /= 10) {
-            oddDigitsSum += n % 10;
-            n /= 10;
-            evenDigitsSum += n % 10;
-        }
-
-        // Adding 100 for dismissing negative modulo antics
-        long tenthDigitCalculated = (7 * oddDigitsSum - evenDigitsSum + 100) % 10;
-        long eleventhDigitCalculated = (oddDigitsSum + evenDigitsSum + tenthDigitCalculated) % 10;
-
-        long tenthDigitActual = (id / 10) % 10;
-        long eleventhDigitActual = id % 10;
-
-        return tenthDigitCalculated == tenthDigitActual && eleventhDigitCalculated == eleventhDigitActual;
-    }
-
     public static boolean validateId(String id) {
         if (id == null) {
             return false;
         }
+
         String trimmed = id.trim();
-        if (trimmed.length() != 11) {
+        if (trimmed.length() != 11 || trimmed.charAt(0) == '0') {
             return false;
         }
-        try {
-            long lid = Long.parseLong(trimmed);
-            return validateId(lid);
-        } catch (NumberFormatException exception) {
-            return false;
+
+        for (int i = 0; i < 11; i++) {
+            if (!Character.isDigit(trimmed.charAt(i))) {
+                return false;
+            }
         }
+
+        // Differentiates the parity and adds accordingly
+        long oddSum = 0;
+        long evenSum = 0;
+        for (int i = 0; i < 9; i++) {
+            int digit = trimmed.charAt(i) - '0';
+            if (i % 2 == 0) {
+                oddSum += digit;
+            } else {
+                evenSum += digit;
+            }
+        }
+
+        // Adding 100 for dismissing negative modulo antics
+        long d10Comp = (7 * oddSum - evenSum + 100) % 10;
+        long d11Comp = (oddSum + evenSum + d10Comp) % 10;
+
+        int d10Act = trimmed.charAt(9) - '0';
+        int d11Act = trimmed.charAt(10) - '0';
+
+        return d10Comp == d10Act && d11Comp == d11Act;
     }
 
-    public static boolean validateName(String name) {
-        return name != null && !name.isBlank();
-    }
 }

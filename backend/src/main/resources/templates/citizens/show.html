@@ -1,0 +1,77 @@
+<th:block th:replace="~{layout :: layout(~{::section})}">
+  <section>
+    <p th:if="${successMessage}" th:text="${successMessage}" role="status"></p>
+
+    <form method="post" th:action="@{/citizens/{id}/update(id=${citizen.id})}" th:object="${form}">
+      <div th:if="${#fields.hasGlobalErrors()}" role="alert">
+        <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+      </div>
+
+      <p>
+        <strong>Kimlik Numarası:</strong>
+        <span th:text="${citizen.id}"></span>
+      </p>
+
+      <p th:switch="${citizen.status?.name()}">
+        <strong>Durumu:</strong>
+        <span th:case="'ACTIVE'">Aktif</span>
+        <span th:case="'SUSPENDED'">Pasif</span>
+        <span th:case="'DEAD'">Ölü</span>
+      </p>
+
+      <input type="hidden" th:field="*{status}">
+
+      <p>
+        <label for="firstName">İsmi</label><br>
+        <input id="firstName" type="text" th:field="*{firstName}">
+        <span th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}"></span>
+      </p>
+
+      <p>
+        <label for="lastName">Soyismi</label><br>
+        <input id="lastName" type="text" th:field="*{lastName}">
+        <span th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}"></span>
+      </p>
+
+      <p>
+        <label for="birthDate">Doğum Tarihi</label><br>
+        <input id="birthDate" type="date" th:field="*{birthDate}">
+        <span th:if="${#fields.hasErrors('birthDate')}" th:errors="*{birthDate}"></span>
+      </p>
+
+      <button type="submit">Kaydet</button>
+    </form>
+
+    <hr>
+
+    <div>
+      <form th:if="${citizen.status?.name() != 'ACTIVE'}"
+            method="post"
+            th:action="@{/citizens/{id}/activate(id=${citizen.id})}">
+        <button type="submit">Aktifleştir</button>
+      </form>
+
+      <form th:if="${citizen.status?.name() != 'SUSPENDED'}"
+            method="post"
+            th:action="@{/citizens/{id}/suspend(id=${citizen.id})}">
+        <button type="submit">Pasifleştir</button>
+      </form>
+
+      <form th:if="${citizen.status?.name() != 'DEAD'}"
+            method="post"
+            th:action="@{/citizens/{id}/markAsDead(id=${citizen.id})}">
+        <button type="submit">Ölü olarak işaretle</button>
+      </form>
+
+      <form method="post"
+            th:action="@{/citizens/{id}/delete(id=${citizen.id})}"
+            onsubmit="return confirm('Bu kaydı silmek istediğinize emin misiniz?');">
+        <button type="submit">Kullanıcıyı Sil</button>
+      </form>
+    </div>
+
+    <p>
+      <a th:href="@{/citizens}">Listeye Dön</a>
+    </p>
+  </section>
+</th:block>

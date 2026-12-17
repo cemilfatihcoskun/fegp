@@ -4,7 +4,7 @@ import com.fatih.fegp.citizen.application.CitizenService;
 import com.fatih.fegp.citizen.domain.Citizen;
 import com.fatih.fegp.citizen.domain.CitizenErrors;
 import com.fatih.fegp.citizen.domain.CitizenStatus;
-import com.fatih.fegp.common.error.domain.BusinessRuleException;
+import com.fatih.fegp.common.error.domain.DomainException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -59,7 +59,7 @@ class CitizenServiceTest {
         citizenService.insert(id, firstName, lastName, birthDate, status);
 
         // When
-        BusinessRuleException e = assertThrows(BusinessRuleException.class, () -> {
+        DomainException e = assertThrows(DomainException.class, () -> {
             citizenService.insert(id, firstName, lastName, birthDate, status);
         });
 

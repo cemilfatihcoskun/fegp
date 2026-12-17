@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout((${buildingId == null} ? #{building.new} : #{building.edit}), ~{::section}, 'buildings')}">
+<body>
+<section>
+  <div class="row">
+    <h1 th:text="${buildingId == null} ? #{building.new} : #{building.edit}"></h1>
+    <a class="button secondary" th:href="@{/buildings}" th:text="#{action.backToList}"></a>
+  </div>
+
+  <form class="record-form" th:action="${buildingId == null} ? @{/buildings} : @{/buildings/{id}(id=${buildingId})}"
+        th:object="${form}" method="post" novalidate>
+    <div th:replace="~{layout/forms :: errorSummary}"></div>
+    <div class="form-group" th:if="${buildingId == null}" th:classappend="${#fields.hasErrors('id')} ? 'has-error'">
+      <label for="id" th:text="#{building.id}"></label>
+      <div th:replace="~{layout/forms :: fieldError('id')}"></div>
+      <input class="input-short" type="text" th:field="*{id}" maxlength="10" required
+             th:aria-invalid="${#fields.hasErrors('id')} ? 'true' : null"
+             th:aria-describedby="${#fields.hasErrors('id')} ? 'id-error' : null">
+    </div>
+    <div class="form-group" th:classappend="${#fields.hasErrors('name')} ? 'has-error'">
+      <label for="name" th:text="#{building.name}"></label>
+      <div th:replace="~{layout/forms :: fieldError('name')}"></div>
+      <input type="text" th:field="*{name}" maxlength="64"
+             th:aria-invalid="${#fields.hasErrors('name')} ? 'true' : null"
+             th:aria-describedby="${#fields.hasErrors('name')} ? 'name-error' : null">
+    </div>
+    <div class="form-group" th:classappend="${#fields.hasErrors('category')} ? 'has-error'">
+      <label for="category" th:text="#{building.category}"></label>
+      <div th:replace="~{layout/forms :: fieldError('category')}"></div>
+      <select class="input-short" th:field="*{category}" required
+             th:aria-invalid="${#fields.hasErrors('category')} ? 'true' : null"
+             th:aria-describedby="${#fields.hasErrors('category')} ? 'category-error' : null">
+        <option value="" th:text="#{building.category.choose}"></option>
+        <option th:each="category : ${categories}" th:value="${category}"
+                th:text="#{${'building.category.' + category.name()}}"></option>
+      </select>
+    </div>
+    <div class="form-group" th:classappend="${#fields.hasErrors('city')} ? 'has-error'">
+      <label for="city" th:text="#{building.city}"></label>
+      <div th:replace="~{layout/forms :: fieldError('city')}"></div>
+      <input type="text" th:field="*{city}" maxlength="32" required
+             th:aria-invalid="${#fields.hasErrors('city')} ? 'true' : null"
+             th:aria-describedby="${#fields.hasErrors('city')} ? 'city-error' : null">
+    </div>
+    <div class="form-group" th:classappend="${#fields.hasErrors('district')} ? 'has-error'">
+      <label for="district" th:text="#{building.district}"></label>
+      <div th:replace="~{layout/forms :: fieldError('district')}"></div>
+      <input type="text" th:field="*{district}" maxlength="32" required
+             th:aria-invalid="${#fields.hasErrors('district')} ? 'true' : null"
+             th:aria-describedby="${#fields.hasErrors('district')} ? 'district-error' : null">
+    </div>
+    <div class="form-group" th:classappend="${#fields.hasErrors('neighborhood')} ? 'has-error'">
+      <label for="neighborhood" th:text="#{building.neighborhood}"></label>
+      <div th:replace="~{layout/forms :: fieldError('neighborhood')}"></div>
+      <input type="text" th:field="*{neighborhood}" maxlength="64" required
+             th:aria-invalid="${#fields.hasErrors('neighborhood')} ? 'true' : null"
+             th:aria-describedby="${#fields.hasErrors('neighborhood')} ? 'neighborhood-error' : null">
+    </div>
+    <div class="form-group" th:classappend="${#fields.hasErrors('street')} ? 'has-error'">
+      <label for="street" th:text="#{building.street}"></label>
+      <div th:replace="~{layout/forms :: fieldError('street')}"></div>
+      <input type="text" th:field="*{street}" maxlength="64" required
+             th:aria-invalid="${#fields.hasErrors('street')} ? 'true' : null"
+             th:aria-describedby="${#fields.hasErrors('street')} ? 'street-error' : null">
+    </div>
+    <div class="form-group" th:classappend="${#fields.hasErrors('exteriorDoor')} ? 'has-error'">
+      <label for="exteriorDoor" th:text="#{building.exteriorDoor}"></label>
+      <div th:replace="~{layout/forms :: fieldError('exteriorDoor')}"></div>
+      <input class="input-short" type="text" th:field="*{exteriorDoor}" maxlength="8" required
+             th:aria-invalid="${#fields.hasErrors('exteriorDoor')} ? 'true' : null"
+             th:aria-describedby="${#fields.hasErrors('exteriorDoor')} ? 'exteriorDoor-error' : null">
+    </div>
+    <div class="form-group" th:classappend="${#fields.hasErrors('latitude')} ? 'has-error'">
+      <label for="latitude" th:text="#{building.latitude}"></label>
+      <div th:replace="~{layout/forms :: fieldError('latitude')}"></div>
+      <input class="input-short" type="number" th:field="*{latitude}" step="any" required
+             th:aria-invalid="${#fields.hasErrors('latitude')} ? 'true' : null"
+             th:aria-describedby="${#fields.hasErrors('latitude')} ? 'latitude-error' : null">
+    </div>
+    <div class="form-group" th:classappend="${#fields.hasErrors('longitude')} ? 'has-error'">
+      <label for="longitude" th:text="#{building.longitude}"></label>
+      <div th:replace="~{layout/forms :: fieldError('longitude')}"></div>
+      <input class="input-short" type="number" th:field="*{longitude}" step="any" required
+             th:aria-invalid="${#fields.hasErrors('longitude')} ? 'true' : null"
+             th:aria-describedby="${#fields.hasErrors('longitude')} ? 'longitude-error' : null">
+    </div>
+
+    <div class="actions">
+      <button class="button" type="submit" th:text="${buildingId == null} ? #{action.save} : #{action.update}"></button>
+      <a class="button secondary"
+         th:href="${buildingId == null} ? @{/buildings} : @{/buildings/{id}(id=${buildingId})}"
+         th:text="#{action.cancel}"></a>
+    </div>
+  </form>
+</section>
+</body>
+</html>

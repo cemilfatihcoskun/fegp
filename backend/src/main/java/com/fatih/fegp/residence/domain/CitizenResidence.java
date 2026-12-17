@@ -20,21 +20,20 @@ public class CitizenResidence {
     @Column(name = "citizen_id", nullable = false, length = 11)
     private String citizenId;
 
-    @Column(name = "address_id", nullable = false, length = 10)
-    private String addressId;
+    @Column(name = "building_id", nullable = false, length = 10)
+    private String buildingId;
+
+    @Column(name = "interior_door", length = 10)
+    private String interiorDoor;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "residence_type", nullable = false)
-    private ResidenceType residenceType;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false)
+    @Column(name = "status", nullable = false, length = 16)
     private CitizenResidenceStatus status;
 
-    @Column(name = "reviewed_by_officer_id")
+    @Column(name = "reviewed_by_officer_id", nullable = false, length = 11)
     private String reviewedByOfficerId;
 
-    @Column(name = "rejection_reason")
+    @Column(name = "rejection_reason", length = 255)
     private String rejectionReason;
 
     @Column(name = "created_at", nullable = false)
@@ -45,10 +44,9 @@ public class CitizenResidence {
 
     protected CitizenResidence() {}
 
-    private CitizenResidence(Long id,
-                             String citizenId,
-                             String addressId,
-                             ResidenceType residenceType,
+    private CitizenResidence(String citizenId,
+                             String buildingId,
+                             String interiorDoor,
                              CitizenResidenceStatus status,
                              String reviewedByOfficerId,
                              String rejectionReason,
@@ -56,16 +54,24 @@ public class CitizenResidence {
                              Instant reviewedAt) {
 
 
-        if (citizenId == null || citizenId.isBlank()) {
-            throw CitizenResidenceErrors.emptyCitizenId();
+        if (citizenId == null || citizenId.isBlank() || citizenId.length() > 11) {
+            throw CitizenResidenceErrors.invalidField("citizenId");
         }
 
-        if (addressId == null || addressId.isBlank()) {
-            throw CitizenResidenceErrors.emptyAddressId();
+        if (buildingId == null || buildingId.isBlank() || buildingId.length() > 10) {
+            throw CitizenResidenceErrors.invalidField("buildingId");
         }
 
-        if (residenceType == null) {
-            throw CitizenResidenceErrors.emptyResidenceType();
+        if (interiorDoor != null && interiorDoor.length() > 10) {
+            throw CitizenResidenceErrors.invalidField("interiorDoor");
+        }
+
+        if (reviewedByOfficerId == null || reviewedByOfficerId.isBlank() || reviewedByOfficerId.length() > 11) {
+            throw CitizenResidenceErrors.invalidField("reviewedByOfficerId");
+        }
+
+        if (rejectionReason != null && rejectionReason.length() > 255) {
+            throw CitizenResidenceErrors.invalidField("rejectionReason");
         }
 
         if (status == null) {
@@ -76,10 +82,9 @@ public class CitizenResidence {
             throw CitizenResidenceErrors.emptyCreatedAt();
         }
 
-        this.id = id;
         this.citizenId = citizenId;
-        this.addressId = addressId;
-        this.residenceType = residenceType;
+        this.buildingId = buildingId;
+        this.interiorDoor = interiorDoor;
         this.status = status;
         this.reviewedByOfficerId = reviewedByOfficerId;
         this.rejectionReason = rejectionReason;
@@ -88,18 +93,17 @@ public class CitizenResidence {
     }
 
     public static CitizenResidence create(String citizenId,
-                                          String addressId,
-                                          ResidenceType residenceType,
+                                          String buildingId,
+                                          String interiorDoor,
                                           CitizenResidenceStatus status,
                                           String reviewedByOfficerId,
                                           String rejectionReason,
                                           Instant createdAt,
                                           Instant reviewedAt) {
         return new CitizenResidence(
-                null,
                 citizenId,
-                addressId,
-                residenceType,
+                buildingId,
+                interiorDoor,
                 status,
                 reviewedByOfficerId,
                 rejectionReason,
@@ -116,12 +120,12 @@ public class CitizenResidence {
         return citizenId;
     }
 
-    public String getAddressId() {
-        return addressId;
+    public String getBuildingId() {
+        return buildingId;
     }
 
-    public ResidenceType getResidenceType() {
-        return residenceType;
+    public String getInteriorDoor() {
+        return interiorDoor;
     }
 
     public CitizenResidenceStatus getStatus() {

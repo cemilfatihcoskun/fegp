@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(#{citizen.notFound}, ~{::section}, 'citizens')}">
+<body>
+<section>
+  <h1 th:text="#{citizen.notFound}"></h1>
+  <a th:href="@{/citizens}" th:text="#{action.backToList}"></a>
+</section>
+</body>
+</html>

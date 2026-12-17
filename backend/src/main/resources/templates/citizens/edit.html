@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="tr"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(#{citizen.edit}, ~{::section}, 'citizens')}">
+<body>
+<section>
+  <div class="row">
+    <div>
+      <p class="muted" th:text="#{citizen.id} + ' · ' + ${citizenId}"></p>
+      <h1 th:text="#{citizen.edit}"></h1>
+    </div>
+    <a class="button secondary" th:href="@{/citizens/{id}(id=${citizenId})}" th:text="#{action.backToDetail}"></a>
+  </div>
+
+  <form class="record-form" th:action="@{/citizens/{id}(id=${citizenId})}" th:object="${form}" method="post" novalidate>
+    <div th:replace="~{layout/forms :: errorSummary}"></div>
+    <div th:replace="~{citizens/_form :: fields}"></div>
+
+    <div class="actions">
+      <button class="button" type="submit" th:text="#{action.update}"></button>
+      <a class="button secondary" th:href="@{/citizens/{id}(id=${citizenId})}" th:text="#{action.cancel}"></a>
+    </div>
+  </form>
+</section>
+</body>
+</html>

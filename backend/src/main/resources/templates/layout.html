@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="tr"
+      xmlns:th="https://www.thymeleaf.org"
+      th:fragment="layout(content)">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Muz Cumhuriyeti</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}" />
+  <script th:src="@{/js/htmx-2.0.11.min.js}"></script>
+</head>
+<body>
+  <header>
+    <h1>Muz Cumhuriyeti</h1>
+    <nav>
+      <a th:href="@{/}">Ana Sayfa</a>
+      <a th:href="@{/citizens}">Vatandaşlar</a>
+      <a th:href="@{/buildings}">Binalar</a>
+    </nav>
+  </header>
+
+  <main th:insert="${content}">İçerik</main>
+  
+  <footer>
+    <p>Muz Cumhuriyeti @2026</p>
+  </footer>
+</body>
+</html>
